@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Secure OTA contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Pinned west manifest. v4.3.1 is the Zephyr release this project was
+# developed and validated against; bump it deliberately and re-run the
+# hardware test matrix (see docs/testing.md).
+
+manifest:
+  remotes:
+    - name: zephyrproject
+      url-base: https://github.com/zephyrproject-rtos
+
+  defaults:
+    remote: zephyrproject
+
+  group-filter:
+    - -optional
+
+  projects:
+    - name: zephyr
+      repo-path: zephyr
+      revision: v4.3.1
+      import:
+        name-allowlist:
+          - cmsis
+          - hal_espressif
+          - mbedtls
+          - mcuboot
+          - picolibc
+          - tinycrypt
+
+  self:
+    path: .

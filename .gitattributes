@@ -1,0 +1,13 @@
+# Normalize text files to LF in the repository; keep PowerShell scripts CRLF.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Binary artifacts and keys must never be normalized.
+*.pem binary
+*.key binary
+*.bin binary
+*.hex binary
+*.pdf binary
+*.png binary
+*.jpg binary

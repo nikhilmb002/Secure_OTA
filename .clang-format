@@ -1,0 +1,14 @@
+# Mirrors the Zephyr project style for the C sources in this repository.
+BasedOnStyle: LLVM
+IndentWidth: 8
+UseTab: Always
+TabWidth: 8
+BreakBeforeBraces: Linux
+ColumnLimit: 100
+AlignAfterOpenBracket: Align
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatements
+SortIncludes: false
+IncludeBlocks: Preserve

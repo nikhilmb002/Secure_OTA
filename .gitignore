@@ -1,0 +1,44 @@
+# Build output
+build/
+build-*/
+twister-out/
+twister-out.*/
+*.map
+*.elf
+*.bin
+*.hex
+*.signed.bin
+
+# Zephyr / west
+.zephyr/
+modules/
+tools/
+zephyr-sdk*/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets: never commit signing material
+keys/dev/
+keys/prod/
+keys/staging/
+*.pem
+*.key
+!keys/README.md
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local overrides
+*.local
+local.conf
