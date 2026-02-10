@@ -1,0 +1,14 @@
+/*
+ * Copyright (c) 2026 Secure OTA contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * MCUboot must be linked against the boot partition, not slot0. The board
+ * devicetree selects slot0 for the application; this overlay flips the choice
+ * for the bootloader image only.
+ */
+
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};

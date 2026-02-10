@@ -1,0 +1,25 @@
+/*
+ * Copyright (c) 2026 Secure OTA contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * ESP32-S3-DevKitC-1 (8 MB flash) — application overlay.
+ *
+ * The upstream board devicetree already includes the Espressif 4 MB AMP
+ * partition map and selects slot0 as the code partition, which is exactly what
+ * a chain-loaded MCUboot application needs:
+ *
+ *   mcuboot  0x000000  64 KiB
+ *   sys      0x010000  64 KiB   (reserved by the Espressif layout)
+ *   slot0    0x020000  1344 KiB  (running image)
+ *   slot1    0x170000  1344 KiB  (staged image)
+ *   storage  0x3B0000  192 KiB   (NVS: settings, BLE bonds, boot counters)
+ *   scratch  0x3E0000  124 KiB   (MCUboot swap scratch)
+ *
+ * Keep this file in sync with docs/flash-layout.md if the layout ever changes.
+ */
+
+/ {
+	chosen {
+		zephyr,code-partition = &slot0_partition;
+	};
+};
