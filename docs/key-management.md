@@ -113,6 +113,33 @@ If the private key is ever required in CI for a non-production purpose, scope
 it to an environment with manual approval, short-lived credentials, and no
 artifact containing the key.
 
+## Automated rejection test
+
+`scripts/verify_key_rejection.py` exercises the exact signature format used by
+the bootloader:
+
+```bash
+python scripts/verify_key_rejection.py
+```
+
+Expected output:
+
+```
+[keycheck] PASS: image signed by A verifies with A
+[keycheck] PASS: image signed by A is rejected by B
+[keycheck] PASS: image signed by B is rejected by A
+[keycheck] PASS: unsigned payload is rejected by A
+[keycheck] PASS: tampered image is rejected by A
+[keycheck] all signature rejection checks passed
+```
+
+The test deliberately tampers with a byte inside the hashed payload region, not
+in the MCUboot padding area. Padding is not covered by the image hash, which is
+why an upload that only changes trailing padding is not a signature bypass.
+
+CI runs this test on every push. Run it locally after changing keys, imgtool
+versions, or image layout parameters.
+
 ## Verification checklist
 
 - [ ] `git ls-files | grep -E '\.(pem|key)$'` returns nothing.
