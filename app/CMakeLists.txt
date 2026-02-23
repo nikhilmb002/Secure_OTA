@@ -6,6 +6,14 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(secure_ota LANGUAGES C)
 
+# Portable update policy; shared with the ztest suite.
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../lib/ota_policy
+                 ${CMAKE_CURRENT_BINARY_DIR}/ota_policy)
+
 target_sources(app PRIVATE
     src/main.c
+)
+
+target_include_directories(app PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../lib/ota_policy/include
 )
