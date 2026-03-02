@@ -77,12 +77,17 @@ static void test_parse_valid(void)
 	CHECK(ota_version_parse("0.0.0", &v) == 0);
 	CHECK(v.build == 0);
 
-	CHECK(ota_version_parse("255.255.255+4294967295", &v) == 0);
-	CHECK(v.major == 255 && v.build == 4294967295U);
+	CHECK(ota_version_parse("255.255.65535+4294967295", &v) == 0);
+	CHECK(v.major == 255 && v.revision == 65535 && v.build == 4294967295U);
 
 	CHECK(ota_version_parse("2.10.7+0", &v) == 0);
 	CHECK(ota_version_to_str(&v, buf, sizeof(buf)) == 0);
 	CHECK_STR(buf, "2.10.7+0");
+
+	/* Longest representable version must still fit the public buffer size. */
+	CHECK(ota_version_parse("255.255.65535+4294967295", &v) == 0);
+	CHECK(ota_version_to_str(&v, buf, sizeof(buf)) == 0);
+	CHECK_STR(buf, "255.255.65535+4294967295");
 }
 
 static void test_parse_invalid(void)
@@ -104,7 +109,7 @@ static void test_parse_invalid(void)
 		"1.2.3 ",
 		"256.0.0",
 		"0.256.0",
-		"0.0.256",
+		"0.0.65536",
 		"0.0.0+4294967296",
 		"-1.0.0",
 	};

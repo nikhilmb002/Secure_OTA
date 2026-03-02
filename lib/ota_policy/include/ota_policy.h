@@ -20,17 +20,26 @@
 extern "C" {
 #endif
 
-/** Maximum length of a formatted "major.minor.revision+build" string. */
-#define OTA_VERSION_STR_MAX 24
+/**
+ * Maximum length of a formatted "major.minor.revision+build" string,
+ * including the terminating NUL: "255.255.65535+4294967295".
+ */
+#define OTA_VERSION_STR_MAX 25
 
 /** Default number of unconfirmed boots before the application gives up. */
 #define OTA_POLICY_DEFAULT_MAX_BOOT_ATTEMPTS 3
 
-/** Parsed MCUboot image version. */
+/**
+ * Parsed MCUboot image version.
+ *
+ * Field widths match MCUboot's image header: revision is 16 bits, while major
+ * and minor are 8 bits. Keeping the same widths means an image that MCUboot
+ * accepts is never mis-parsed by the policy layer.
+ */
 struct ota_version {
 	uint8_t major;
 	uint8_t minor;
-	uint8_t revision;
+	uint16_t revision;
 	uint32_t build;
 };
 
@@ -75,6 +84,9 @@ struct ota_boot_decision {
 
 /**
  * Parse "major.minor.revision" with an optional "+build" suffix.
+ *
+ * major and minor must fit in 8 bits, revision in 16 bits and build in 32
+ * bits; wider values are rejected rather than truncated.
  *
  * @retval 0 on success
  * @retval -EINVAL if the string is empty, malformed, or out of range

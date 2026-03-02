@@ -38,6 +38,11 @@ ZTEST(ota_version, test_parse_roundtrip)
 
 	zassert_ok(ota_version_to_str(&v, buf, sizeof(buf)));
 	zassert_str_equal(buf, "3.14.15+92653");
+
+	zassert_ok(ota_version_parse("1.2.65535+0", &v));
+	zassert_equal(v.revision, 65535);
+	zassert_equal(v.build, 0);
+	zassert_not_ok(ota_version_parse("1.2.65536+0", &v));
 }
 
 ZTEST(ota_version, test_parse_rejects_malformed)

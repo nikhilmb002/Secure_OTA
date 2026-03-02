@@ -10,6 +10,7 @@
 #include "ota_policy.h"
 
 #define UINT8_MAX_VALUE UINT8_MAX
+#define UINT16_MAX_VALUE UINT16_MAX
 #define UINT32_MAX_VALUE UINT32_MAX
 
 static bool is_digit(char c)
@@ -68,7 +69,7 @@ int ota_version_parse(const char *str, struct ota_version *out)
 	if (!parse_uint(&p, UINT8_MAX_VALUE, &minor) || *p++ != '.') {
 		return -EINVAL;
 	}
-	if (!parse_uint(&p, UINT8_MAX_VALUE, &revision)) {
+	if (!parse_uint(&p, UINT16_MAX_VALUE, &revision)) {
 		return -EINVAL;
 	}
 	if (*p == '+') {
@@ -83,7 +84,7 @@ int ota_version_parse(const char *str, struct ota_version *out)
 
 	out->major = (uint8_t)major;
 	out->minor = (uint8_t)minor;
-	out->revision = (uint8_t)revision;
+	out->revision = (uint16_t)revision;
 	out->build = (uint32_t)build;
 	return 0;
 }
