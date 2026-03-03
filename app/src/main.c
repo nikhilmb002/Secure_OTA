@@ -1,34 +1,48 @@
 /*
  * Copyright (c) 2026 Secure OTA contributors
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * Application entry point.
+ *
+ * Order matters: the boot policy runs before any transport starts. A new image
+ * is confirmed only after its self-test has passed, so an image that cannot
+ * operate never gets the chance to mark itself healthy.
  */
 
-#include <zephyr/dfu/mcuboot.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/reboot.h>
+
+#include "ota_manager.h"
 
 LOG_MODULE_REGISTER(app, LOG_LEVEL_INF);
 
+/* Give the console a moment to flush a rollback reason before resetting. */
+#define REVERT_FLUSH_DELAY K_MSEC(250)
+
 int main(void)
 {
-	LOG_INF("Secure OTA for ESP32-S3");
-	LOG_INF("upgrade mode: %d", mcuboot_swap_type());
-	LOG_INF("image confirmed: %d", boot_is_img_confirmed());
+	enum ota_manager_boot_result boot;
+	struct ota_status status;
 
-	/*
-	 * Bootstrap behaviour: confirm immediately so that the first bring-up
-	 * images are not reverted. This is replaced by the self-test gated
-	 * confirmation flow in a later change.
-	 */
-	if (!boot_is_img_confirmed()) {
-		int err = boot_write_img_confirmed();
+	LOG_INF("Secure OTA %s for %s", CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION,
+		CONFIG_BOARD_TARGET);
 
-		if (err != 0) {
-			LOG_ERR("failed to confirm image: %d", err);
-		} else {
-			LOG_INF("image confirmed");
-		}
+	boot = ota_manager_boot();
+
+	if (boot == OTA_MANAGER_BOOT_REVERT) {
+		LOG_ERR("unconfirmed image rejected; resetting to the previous image");
+		k_sleep(REVERT_FLUSH_DELAY);
+		sys_reboot(SYS_REBOOT_COLD);
 	}
+
+	if (ota_manager_status(&status) == 0) {
+		ota_manager_log_status(&status);
+	}
+
+	LOG_INF("boot policy complete; image %s", boot == OTA_MANAGER_BOOT_CONFIRMED
+						  ? "confirmed"
+						  : "waiting for confirmation");
 
 	return 0;
 }

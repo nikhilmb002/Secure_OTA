@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Secure OTA contributors
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "Secure OTA application"
+
+config APP_MAX_BOOT_ATTEMPTS
+	int "Unconfirmed boot attempts before requesting a revert"
+	default 3
+	range 1 10
+	help
+	  Number of times an unconfirmed image may boot without passing its
+	  self-test. When the budget is spent the application stops waiting and
+	  resets, letting MCUboot revert to the previous image.
+
+config APP_MIN_VERSION
+	string "Lowest firmware version accepted in the field"
+	default "1.0.0+0"
+	help
+	  Images older than this are refused by the application policy in
+	  addition to MCUboot's downgrade prevention. Use the
+	  major.minor.revision+build format. An unparsable value disables the
+	  application-level check (MCUboot still enforces its own rule).
+
+config APP_SELFTEST_WATCHDOG_TIMEOUT_MS
+	int "Self-test watchdog timeout (ms)"
+	default 8000
+	range 1000 60000
+	help
+	  Hard upper bound for the whole self-test. If the application hangs
+	  inside the self-test, the watchdog resets the SoC and the image is
+	  still unconfirmed, so MCUboot reverts it.
+
+config APP_SELFTEST_REQUIRE_WATCHDOG
+	bool "Fail the self-test when no watchdog is available"
+	help
+	  By default a missing watchdog device only produces a warning. Enable
+	  this to make watchdog supervision mandatory for image confirmation.
+
+config APP_SELFTEST_FAULT_INJECT
+	bool "Allow one-shot self-test fault injection"
+	default y
+	help
+	  Adds the `ota inject` shell command and the `ota/fault` persisted
+	  flag. Injection is consumed at boot so that a rolled-back image is not
+	  affected by the fault that triggered the rollback. Disable in
+	  production builds if the extra code path is not wanted.
+
+config APP_TRANSPORT_BLE
+	bool "Expose MCUmgr/SMP over Bluetooth LE"
+
+config APP_TRANSPORT_WIFI
+	bool "Expose MCUmgr/SMP over UDP on Wi-Fi"
+
+config APP_SHELL
+	bool "Register the ota shell commands"
+	depends on SHELL
+	default y if SHELL_PRINT_BACKEND
+	help
+	  `ota status`, `ota confirm`, `ota selftest`, `ota rollback` and
+	  `ota inject`. Useful on the devkit console; leave disabled for
+	  production images that have no shell.
+
+if APP_TRANSPORT_WIFI
+
+config APP_WIFI_SSID
+	string "Wi-Fi SSID"
+	default "secure-ota-dev"
+
+config APP_WIFI_PSK
+	string "Wi-Fi pre-shared key"
+	default ""
+	help
+	  Empty selects an open network, which is only acceptable for a lab.
+	  Production devices must use WPA2 and an isolated update VLAN.
+
+config APP_WIFI_CONNECT_TIMEOUT_S
+	int "Wi-Fi association timeout (s)"
+	default 30
+	range 5 120
+
+endif # APP_TRANSPORT_WIFI
+
+source "Kconfig.zephyr"

@@ -12,7 +12,15 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../lib/ota_policy
 
 target_sources(app PRIVATE
     src/main.c
+    src/boot_guard.c
+    src/fw_info.c
+    src/self_test.c
+    src/ota_manager.c
 )
+
+if(CONFIG_APP_SHELL)
+    target_sources(app PRIVATE src/ota_shell.c)
+endif()
 
 target_include_directories(app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../lib/ota_policy/include
