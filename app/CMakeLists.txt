@@ -16,6 +16,7 @@ target_sources(app PRIVATE
     src/fw_info.c
     src/self_test.c
     src/ota_manager.c
+    src/smp_ble.c
 )
 
 if(CONFIG_APP_SHELL)

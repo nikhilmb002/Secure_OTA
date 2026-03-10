@@ -14,6 +14,7 @@
 #include <zephyr/sys/reboot.h>
 
 #include "ota_manager.h"
+#include "transports.h"
 
 LOG_MODULE_REGISTER(app, LOG_LEVEL_INF);
 
@@ -38,6 +39,14 @@ int main(void)
 
 	if (ota_manager_status(&status) == 0) {
 		ota_manager_log_status(&status);
+	}
+
+	if (IS_ENABLED(CONFIG_APP_TRANSPORT_BLE)) {
+		int rc = transports_start_ble();
+
+		if (rc != 0) {
+			LOG_ERR("BLE transport unavailable: %d", rc);
+		}
 	}
 
 	LOG_INF("boot policy complete; image %s", boot == OTA_MANAGER_BOOT_CONFIRMED
