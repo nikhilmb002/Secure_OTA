@@ -68,6 +68,28 @@ back. The application logs the failing stage before resetting.
   API will still show it as a pending image until the next reset, when the
   bootloader rejects it.
 
+## Wi-Fi transport specifics
+
+- The station associates with `CONFIG_APP_WIFI_SSID` and obtains an address by
+  DHCP. The console prints `associated with "..."` followed by the DHCP lease.
+- The SMP server listens on UDP port `CONFIG_MCUMGR_TRANSPORT_UDP_PORT`
+  (1337 by default). There is no discovery mechanism; find the address on the
+  router's lease table or the device console.
+- `CONFIG_MCUMGR_TRANSPORT_NETBUF_SIZE=2048` bounds one SMP datagram. Clients
+  that use a smaller MTU still work because image data is transferred in
+  blocks; do not raise it above the Wi-Fi MTU without enabling IP
+  fragmentation.
+- Association failures retry every few seconds. A missing PSK or an
+  unsupported security mode shows up as `association failed: <reason>` in the
+  console.
+- The ESP32-S3 Wi-Fi driver cannot be combined with the dual-core AMP build
+  (`WIFI_ESP32` depends on `!SMP`). This is why BLE and Wi-Fi are separate
+  images rather than one build with two radios.
+
+Credentials belong in a build-time configuration fragment or, better, a
+provisioning step. The development default is an open network called
+`secure-ota-dev`; it must never be used outside a lab.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |

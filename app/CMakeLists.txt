@@ -17,6 +17,7 @@ target_sources(app PRIVATE
     src/self_test.c
     src/ota_manager.c
     src/smp_ble.c
+    src/wifi_sta.c
 )
 
 if(CONFIG_APP_SHELL)

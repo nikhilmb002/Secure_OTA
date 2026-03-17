@@ -49,6 +49,14 @@ int main(void)
 		}
 	}
 
+	if (IS_ENABLED(CONFIG_APP_TRANSPORT_WIFI)) {
+		int rc = transports_start_wifi();
+
+		if (rc != 0) {
+			LOG_ERR("Wi-Fi transport unavailable: %d", rc);
+		}
+	}
+
 	LOG_INF("boot policy complete; image %s", boot == OTA_MANAGER_BOOT_CONFIRMED
 						  ? "confirmed"
 						  : "waiting for confirmation");
