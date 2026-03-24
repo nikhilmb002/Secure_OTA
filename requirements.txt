@@ -1,0 +1,12 @@
+# Host tooling for building, signing and testing this project.
+#
+#   pip install -r requirements.txt
+#
+# The Zephyr SDK and the west workspace are installed separately; see
+# docs/testing.md and the README.
+
+west>=1.4,<2
+imgtool>=2.0,<3
+cryptography>=42
+pyserial>=3.5
+PyYAML>=6
