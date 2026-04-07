@@ -81,7 +81,8 @@ run on hardware, not in CI.
 2. workspace checks (API drift, key rejection, integration suite),
 3. `twister` on `native_sim`,
 4. BLE and Wi-Fi builds for `esp32s3_devkitc/esp32s3/procpu`,
-5. an image-size report for each variant.
+5. image and bootloader size checks for each variant (`build.py` fails if the
+   signed image or MCUboot no longer fits its partition).
 
 CI does not possess a production key. It generates an ephemeral development
 key, and every build artifact is disposable. Release signing happens on the

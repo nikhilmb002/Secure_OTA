@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOARD = "esp32s3_devkitc/esp32s3/procpu"
 SLOT_SIZE = 1344 * 1024  # matches the ESP32-S3 4 MB AMP layout
 HEADER_AND_TRAILER = 8 * 1024  # conservative allowance for metadata
+BOOT_PARTITION = 64 * 1024  # boot_partition on the same layout
 
 VARIANTS = {
     "ble": "conf/ble.conf",
@@ -70,6 +71,31 @@ def find_signed_image(build_dir: Path) -> Path | None:
         if candidate.is_file():
             return candidate
     return None
+
+
+def check_bootloader(build_dir: Path) -> bool:
+    """Fail if MCUboot no longer fits its 64 KiB partition."""
+    candidates = [
+        build_dir / "mcuboot" / "zephyr" / "zephyr.bin",
+        build_dir / "bootloader" / "mcuboot" / "zephyr" / "zephyr.bin",
+    ]
+
+    for candidate in candidates:
+        if candidate.is_file():
+            size = candidate.stat().st_size
+            if size > BOOT_PARTITION:
+                print(
+                    f"[build] FAIL: MCUboot is {size} bytes and overflows its "
+                    f"{BOOT_PARTITION}-byte partition",
+                    file=sys.stderr,
+                )
+                return False
+            print(f"[build] MCUboot: {size} / {BOOT_PARTITION} bytes "
+                  f"({100 * size // BOOT_PARTITION}% of partition)")
+            return True
+
+    print("[build] MCUboot binary not found; size check skipped")
+    return True
 
 
 def verify_image(image: Path, key: Path, imgtool: list[str] | None) -> bool:
@@ -172,6 +198,9 @@ def main() -> int:
         return 1
 
     verify_key = pub if pub.is_file() else key
+    if not check_bootloader(build_dir):
+        return 1
+
     return 0 if verify_image(image, verify_key, imgtool_command()) else 1
 
 
