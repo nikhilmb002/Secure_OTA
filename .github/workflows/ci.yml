@@ -1,0 +1,119 @@
+# Copyright (c) 2026 Secure OTA contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# CI does not hold a production signing key. Every artifact built here is
+# signed with an ephemeral development key generated in the job.
+#
+# Release images are built and signed on the offline host described in
+# docs/key-management.md.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host:
+    name: host checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install host tooling
+        run: pip install -r requirements.txt
+
+      - name: Portable policy tests
+        run: python scripts/run_host_tests.py
+
+      - name: Repository and signing checks
+        run: |
+          python scripts/check_api.py
+          python scripts/verify_key_rejection.py
+          python -m unittest discover -s tests/integration -v
+
+  firmware:
+    name: firmware (${{ matrix.variant }})
+    needs: host
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: ble
+            toolchain: xtensa-espressif_esp32s3_zephyr-elf
+          - variant: wifi
+            toolchain: xtensa-espressif_esp32s3_zephyr-elf
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y device-tree-compiler ninja-build
+          pip install -r requirements.txt
+
+      - name: Restore west workspace cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .west
+            bootloader
+            modules
+            tools
+            zephyr
+          key: west-${{ runner.os }}-${{ hashFiles('west.yml') }}
+
+      - name: Initialise west workspace
+        run: |
+          if [ ! -d .west ]; then
+            west init -l .
+          fi
+          west update --narrow -o=--depth=1
+          pip install -r zephyr/scripts/requirements.txt
+
+      - name: Install Zephyr SDK toolchain
+        run: west sdk install -t ${{ matrix.toolchain }}
+
+      - name: Policy ztest on native_sim
+        run: west twister -T tests/ztest -p native_sim --inline-logs --outdir twister-out
+
+      - name: Generate development signing key
+        run: python scripts/gen_keys.py --out keys/dev
+
+      - name: Build ${{ matrix.variant }}
+        run: |
+          python scripts/build.py \
+            --variant ${{ matrix.variant }} \
+            --version "1.0.0+${{ github.run_number }}"
+
+      - name: Upload signed image
+        uses: actions/upload-artifact@v4
+        with:
+          name: secure-ota-${{ matrix.variant }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            build/${{ matrix.variant }}/app/zephyr/zephyr.signed.bin
+            build/${{ matrix.variant }}/mcuboot/zephyr/zephyr.bin
+            build/${{ matrix.variant }}/app/zephyr/zephyr.map
