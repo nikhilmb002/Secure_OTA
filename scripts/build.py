@@ -147,6 +147,11 @@ def main() -> int:
     )
     parser.add_argument("--pristine", action="store_true", help="discard the build directory")
     parser.add_argument(
+        "--extra-mcuboot-conf",
+        type=Path,
+        help="additional Kconfig fragment for the MCUboot image",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="print the command without executing it",
@@ -180,6 +185,11 @@ def main() -> int:
     ]
     if conf is not None:
         cmd.append(f"-Dapp_EXTRA_CONF_FILE={(ROOT / 'app' / conf).as_posix()}")
+    if args.extra_mcuboot_conf is not None:
+        mcuboot_conf = args.extra_mcuboot_conf.resolve()
+        if not mcuboot_conf.is_file():
+            raise SystemExit(f"error: MCUboot fragment not found: {mcuboot_conf}")
+        cmd.append(f"-Dmcuboot_EXTRA_CONF_FILE={mcuboot_conf.as_posix()}")
     if args.pristine:
         cmd.append("-p=always")
 
