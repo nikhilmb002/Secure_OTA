@@ -1,0 +1,68 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
+for the image version (`major.minor.revision+build`).
+
+## [1.0.0] - 2026-04-27
+
+First release: signed dual-slot firmware updates for the ESP32-S3 DevKitC-1
+with automatic rollback.
+
+### Added
+
+- MCUboot boot chain for `esp32s3_devkitc/esp32s3/procpu`, built with
+  sysbuild and signed with ECDSA P-256 (`SB_CONFIG_BOOT_SIGNATURE_TYPE_ECDSA_P256`).
+- Dual-slot flash layout documentation for the upstream Espressif 4 MB AMP
+  partition map, including the 124 KiB swap scratch area and sizing rules.
+- Application boot policy: NVS boot-attempt counter, watchdog-supervised
+  self-test, confirmation only after all stages pass, revert after the
+  attempt budget is exhausted.
+- Portable `lib/ota_policy` for version parsing/comparison, upgrade
+  acceptance and boot decisions; covered by host tests and a `native_sim`
+  ztest suite.
+- MCUmgr/SMP image management over Bluetooth LE and over UDP on Wi-Fi.
+- `ota` shell commands: `status`, `staged`, `confirm`, `selftest`, `rollback`
+  and a one-shot fault injector for rollback testing.
+- Downgrade resistance through MCUboot's downgrade prevention plus an
+  application minimum-version policy.
+- Key tooling: development key generation, wrong-key/tamper rejection tests
+  and a no-private-keys-in-git check.
+- Build, flash and upload helpers, with post-build checks for image size,
+  MCUboot partition fit and signature validity.
+- GitHub Actions CI: host policy tests, pinned-API drift check, key
+  rejection and image pipeline suites, `native_sim` ztest, and builds for
+  both transports.
+- Documentation: architecture, flash layout, key management, MCUmgr usage,
+  testing matrix, downgrade resistance, production checklist, ESP32-S3
+  Secure Boot and flash encryption, recovery, and security policy.
+- Opt-in MCUboot serial recovery fragment.
+
+### Changed
+
+- Version strings follow MCUboot's field widths: 8-bit major/minor, 16-bit
+  revision, 32-bit build.
+
+### Security
+
+- The bootloader never executes an image whose hash or ECDSA signature does
+  not verify against the embedded public key.
+- The application never confirms an image that fails its self-test, so a
+  correctly signed but non-functional image is reverted.
+- An internal pre-release review confirmed no signing material is committed;
+  `scripts/verify_key_rejection.py` and the repository hygiene tests enforce
+  this in CI.
+
+### Known limitations
+
+- No hardware validation was performed in this repository's development
+  environment. The hardware matrix in [docs/testing.md](docs/testing.md) must
+  be executed on a DevKitC-1 before a production release.
+- SMP over BLE uses Just Works pairing on the devkit and SMP over UDP is
+  plaintext; both transports require network-level restrictions in
+  production.
+- The application cannot cryptographically verify images itself; it relies on
+  MCUboot and only reports policy verdicts.
+- The upper 4 MB of an 8 MB module is unused by the default partition map.
