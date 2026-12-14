@@ -3,7 +3,10 @@
 
 tests:
   ota_policy:
-    type: unit
+    # This suite runs as a normal Zephyr image on native_sim, so it must not
+    # use `type: unit`: twister pairs that type with the `unit` architecture
+    # only and would silently create no instances for native_sim.
+    type: integration
     platforms:
       - native_sim
       - native_sim/native/64

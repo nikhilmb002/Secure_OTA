@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 for the image version (`major.minor.revision+build`).
 
+## [Unreleased]
+
+### Fixed
+
+- The `ota_policy` ztest suite is now actually executed. It was declared with
+  twister's `type: unit`, which only pairs with the `unit` architecture, so
+  `west twister -T tests/ztest` discovered no instances for `native_sim`. The
+  `ZTEST_SUITE` registrations were additionally guarded by
+  `CONFIG_ZTEST_NEW_API`, a symbol that no longer exists, so even a manual
+  build would have registered zero suites.
+- `scripts/check_api.py` now checks the ztest headers and Kconfig symbols too,
+  and the suite no longer force-enables coverage; use `twister --coverage`.
+
 ## [1.0.0] - 2026-04-27
 
 First release: signed dual-slot firmware updates for the ESP32-S3 DevKitC-1

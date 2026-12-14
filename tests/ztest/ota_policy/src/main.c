@@ -179,8 +179,6 @@ ZTEST(ota_policy_boot, test_budget_exhaustion_reverts)
 	}
 }
 
-#if defined(CONFIG_ZTEST_NEW_API)
 ZTEST_SUITE(ota_version, NULL, NULL, NULL, NULL, NULL);
 ZTEST_SUITE(ota_policy_upgrade, NULL, NULL, NULL, NULL, NULL);
 ZTEST_SUITE(ota_policy_boot, NULL, NULL, NULL, NULL, NULL);
-#endif

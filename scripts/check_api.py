@@ -78,6 +78,12 @@ REQUIRED: dict[str, tuple[str, ...]] = {
         "WIFI_CHANNEL_ANY",
     ),
     "include/zephyr/net/dhcpv4.h": ("net_dhcpv4_start",),
+    "subsys/testsuite/ztest/include/zephyr/ztest_test.h": ("ZTEST_SUITE",),
+    "subsys/testsuite/ztest/include/zephyr/ztest_assert.h": (
+        "zassert_ok",
+        "zassert_not_ok",
+        "zassert_str_equal",
+    ),
 }
 
 # Kconfig symbols that are easy to rename across releases.
@@ -105,6 +111,10 @@ KCONFIG_SOURCES = {
         "config BOOT_SIGNATURE_TYPE_ECDSA_P256",
         "config BOOT_SIGNATURE_KEY_FILE",
         "config MCUBOOT_MODE_SWAP_SCRATCH",
+    ),
+    "subsys/testsuite/ztest/Kconfig": (
+        "config ZTEST",
+        "config ZTEST_ASSERT_VERBOSE",
     ),
 }
 
