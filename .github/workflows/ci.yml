@@ -61,6 +61,12 @@ jobs:
       # `west sdk` shells out to cmake, which reads ZEPHYR_BASE from the
       # environment; west itself does not export it.
       ZEPHYR_BASE: ${{ github.workspace }}/../zephyr
+      # Must be set even though the SDK is the only toolchain we install:
+      # cmake/modules/FindZephyr-sdk.cmake tests
+      # `("zephyr" STREQUAL ${ZEPHYR_TOOLCHAIN_VARIANT})`, which is a cmake
+      # syntax error when the variable is undefined, so `west sdk install`
+      # dies in its SDK-listing helper before downloading anything.
+      ZEPHYR_TOOLCHAIN_VARIANT: zephyr
     strategy:
       fail-fast: false
       matrix:
