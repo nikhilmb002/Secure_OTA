@@ -3,15 +3,16 @@
 
 tests:
   ota_policy:
-    # This suite runs as a normal Zephyr image on native_sim, so it must not
-    # use `type: unit`: twister pairs that type with the `unit` architecture
-    # only and would silently create no instances for native_sim.
-    type: integration
-    platforms:
+    # This is a normal Zephyr image that runs the policy library on native_sim,
+    # so the scenario keeps the default (ztest) harness. The top-level `type`
+    # key only accepts "unit" in this release, and "unit" is reserved for the
+    # host unit-testing architecture, which would make twister drop every
+    # native_sim instance of this suite.
+    platform_allow:
       - native_sim
       - native_sim/native/64
     integration_platforms:
-      - native_sim
+      - native_sim/native/64
     tags:
       - ota
       - security

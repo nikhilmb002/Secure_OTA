@@ -107,11 +107,6 @@ jobs:
       - name: Install Zephyr SDK toolchain
         run: west sdk install -t xtensa-espressif_esp32s3_zephyr-elf
 
-      - name: Policy ztest on native_sim
-        run: |
-          west twister -T tests/ztest -p native_sim/native/64 \
-            --inline-logs --outdir twister-out
-
       - name: Generate development signing key
         run: python scripts/gen_keys.py --out keys/dev
 
@@ -120,6 +115,14 @@ jobs:
           python scripts/build.py \
             --variant ${{ matrix.variant }} \
             --version "1.0.0+${{ github.run_number }}"
+
+      # Kept after the firmware build on purpose: building the product is the
+      # long pole, so its errors are reported in the same run as any ztest
+      # problem instead of being hidden behind it.
+      - name: Policy ztest on native_sim
+        run: |
+          west twister -T tests/ztest -p native_sim/native/64 \
+            --inline-logs --outdir twister-out
 
       - name: Upload signed image
         uses: actions/upload-artifact@v4
