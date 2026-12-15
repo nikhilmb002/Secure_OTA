@@ -10,6 +10,13 @@ for the image version (`major.minor.revision+build`).
 
 ### Fixed
 
+- The firmware CI job now initialises the west workspace correctly. `west
+  init -l .` creates the workspace in the *parent* of the manifest repository,
+  so Zephyr and the modules are checked out next to the repository; the job
+  still looked for `zephyr/scripts/requirements.txt` inside it and failed
+  before any build ran. The workflow, the README and `docs/testing.md` now use
+  `west topdir` for those paths, and the `native_sim` ztest run uses the
+  64-bit board variant so no multilib toolchain is needed.
 - The `ota_policy` ztest suite is now actually executed. It was declared with
   twister's `type: unit`, which only pairs with the `unit` architecture, so
   `west twister -T tests/ztest` discovered no instances for `native_sim`. The
@@ -18,6 +25,11 @@ for the image version (`major.minor.revision+build`).
   build would have registered zero suites.
 - `scripts/check_api.py` now checks the ztest headers and Kconfig symbols too,
   and the suite no longer force-enables coverage; use `twister --coverage`.
+
+### Added
+
+- `NOTICE` with the project's copyright line and third-party attributions;
+  the Apache-2.0 appendix in `LICENSE` now names the copyright holder.
 
 ## [1.0.0] - 2026-04-27
 

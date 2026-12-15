@@ -1,0 +1,12 @@
+Secure OTA
+Copyright 2026 Nikhil M B
+
+This product includes software developed by the Zephyr Project
+(https://www.zephyrproject.org/), the MCUboot project
+(https://github.com/mcuboot/mcuboot), and the Apache Mynewt MCUmgr project
+(https://github.com/apache/mynewt-mcumgr), each distributed under the
+Apache License, Version 2.0.
+
+The firmware in this repository links against those projects but contains no
+copied source from them; the copies are fetched by `west update` as described
+in `west.yml` and keep their own copyright notices.
