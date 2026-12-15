@@ -19,15 +19,30 @@ for the image version (`major.minor.revision+build`).
   64-bit board variant so no multilib toolchain is needed.
 - The `ota_policy` ztest suite is now actually executed. It was declared with
   twister's `type: unit`, which only pairs with the `unit` architecture, so
-  `west twister -T tests/ztest` discovered no instances for `native_sim`. The
-  `ZTEST_SUITE` registrations were additionally guarded by
-  `CONFIG_ZTEST_NEW_API`, a symbol that no longer exists, so even a manual
+  `west twister -T tests/ztest` discovered no instances for `native_sim`; the
+  scenario now uses `platform_allow` instead, which is the only key twister
+  accepts for that. The `ZTEST_SUITE` registrations were additionally guarded
+  by `CONFIG_ZTEST_NEW_API`, a symbol that no longer exists, so even a manual
   build would have registered zero suites.
+- `sysbuild/mcuboot.conf` is applied by `scripts/build.py` on every build.
+  The fragment was documented as the bootloader policy but nothing passed it
+  to sysbuild, so every image was built with MCUboot's ESP32-S3 defaults.
+  Those defaults also leave `CONFIG_BOOT_VALIDATE_SLOT0` and MCUboot's
+  downgrade prevention off, which is the opposite of what the release claims.
+  While wiring it up, `CONFIG_BOOT_DOWNGRADE_PREVENTION` was corrected to
+  `CONFIG_MCUBOOT_DOWNGRADE_PREVENTION`, and two symbols that do not exist
+  (`CONFIG_BOOT_SERIAL`, `CONFIG_BOOT_MAX_IMG_SECTORS` overriding the
+  automatic sector count) were removed. `--extra-mcuboot-conf` now appends a
+  second fragment (used by the serial recovery build) instead of replacing the
+  product policy.
 - `scripts/check_api.py` now checks the ztest headers and Kconfig symbols too,
   and the suite no longer force-enables coverage; use `twister --coverage`.
 
 ### Added
 
+- `esptool>=5.0.2` in `requirements.txt`. Zephyr's ESP32 SoC support refuses to
+  configure without the `esptool` CLI on `PATH`, so building the firmware needed
+  a package that was not documented anywhere.
 - `NOTICE` with the project's copyright line and third-party attributions;
   the Apache-2.0 appendix in `LICENSE` now names the copyright holder.
 

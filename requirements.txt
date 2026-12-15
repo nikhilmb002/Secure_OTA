@@ -10,3 +10,7 @@ imgtool>=2.0,<3
 cryptography>=42
 pyserial>=3.5
 PyYAML>=6
+
+# Zephyr's ESP32 SoC support shells out to the `esptool` CLI to turn the ELF
+# into a flashable image and refuses to configure without it.
+esptool>=5.0.2

@@ -69,15 +69,19 @@ region is not exposed to the application, so accidental writes are impossible.
 | Constraint | Value | Where configured |
 | --- | --- | --- |
 | Bootloader partition | 64 KiB | Board devicetree |
-| Slot sector count | 336 (1344 KiB / 4 KiB) | `CONFIG_BOOT_MAX_IMG_SECTORS=384` in `sysbuild/mcuboot.conf` |
+| Slot sector count | 336 (1344 KiB / 4 KiB) | `CONFIG_BOOT_MAX_IMG_SECTORS_AUTO` (MCUboot derives it from the partition table) |
 | Scratch size | 124 KiB (31 sectors) | Board devicetree |
 | Slot size used by imgtool | 1344 KiB | Derived from the devicetree by sysbuild |
 | Signature | ECDSA P-256 + SHA-256 | `sysbuild.conf` |
 
-`BOOT_MAX_IMG_SECTORS` **must** be at least the largest slot's sector count. If
-it is smaller, MCUboot cannot track the swap and boot validation fails with an
-image-too-large style error. When changing slot sizes, update this value in the
-same commit.
+MCUboot tracks one status record per sector of a slot. `BOOT_MAX_IMG_SECTORS_AUTO`
+computes that bound from the flash erase size and the slot size at build time,
+which is why `sysbuild/mcuboot.conf` does not pin a number: the value follows
+the partition table. If you ever disable the automatic mode
+(`CONFIG_BOOT_MAX_IMG_SECTORS_AUTO=n`), the manual
+`CONFIG_BOOT_MAX_IMG_SECTORS` **must** be at least the largest slot's sector
+count; if it is smaller, MCUboot cannot track the swap and boot validation fails
+with an image-too-large style error.
 
 The effective maximum application size is slightly below 1344 KiB because
 MCUboot stores an image header and a trailer (TLV hash/signature, swap status).
@@ -87,8 +91,9 @@ not fit during signing. Treat 1.3 MiB as the practical ceiling.
 ### If the bootloader does not fit
 
 The 64 KiB boot partition is tight for ECDSA + logging. The current
-configuration saves space with `CONFIG_SIZE_OPTIMIZATIONS`, minimal logging and
-no serial recovery. If an MCUboot upgrade pushes the image over 64 KiB:
+configuration saves space with `CONFIG_SIZE_OPTIMIZATIONS`, relies on the
+ESP32-S3 MCUboot defaults that disable the console and the log subsystem, and
+builds no serial recovery. If an MCUboot upgrade pushes the image over 64 KiB:
 
 1. Increase `boot_partition` to 128 KiB and move `sys_partition`/`slot0` by
    64 KiB (decrease slot0 and slot1 by 32 KiB each to keep the map aligned), or
@@ -98,7 +103,7 @@ no serial recovery. If an MCUboot upgrade pushes the image over 64 KiB:
 Any layout change requires updating:
 
 - the board overlay (partition nodes),
-- `CONFIG_BOOT_MAX_IMG_SECTORS`,
+- `CONFIG_BOOT_MAX_IMG_SECTORS` (only if the automatic mode is disabled),
 - the slot size used by the signing tooling,
 - `docs/flash-layout.md` and the hardware test record.
 
