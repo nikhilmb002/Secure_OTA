@@ -58,6 +58,9 @@ jobs:
       # live next to the checkout, not inside it, so every path that leaves
       # the repository has to go through WEST_TOPDIR.
       WEST_TOPDIR: ${{ github.workspace }}/..
+      # `west sdk` shells out to cmake, which reads ZEPHYR_BASE from the
+      # environment; west itself does not export it.
+      ZEPHYR_BASE: ${{ github.workspace }}/../zephyr
     strategy:
       fail-fast: false
       matrix:
