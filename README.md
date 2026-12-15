@@ -57,9 +57,12 @@ docs/                Architecture, layout, keys, transports, testing, runbooks
 ```bash
 pip install -r requirements.txt
 
+# Initialise the workspace. `west init -l .` puts the workspace in the parent
+# directory (the standard layout for an application that is its own manifest
+# repository), so Zephyr lands next to this checkout, not inside it.
 west init -l .
 west update
-pip install -r zephyr/scripts/requirements.txt
+pip install -r "$(west topdir)/zephyr/scripts/requirements.txt"
 
 # Development signing key (never commit it)
 python scripts/gen_keys.py --out keys/dev

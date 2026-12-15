@@ -51,14 +51,17 @@ jobs:
     name: firmware (${{ matrix.variant }})
     needs: host
     runs-on: ubuntu-latest
+    env:
+      # `west init -l .` makes the *parent* of the manifest repository the
+      # workspace topdir: that is the documented layout for an application
+      # that is its own manifest repository. Zephyr and the modules therefore
+      # live next to the checkout, not inside it, so every path that leaves
+      # the repository has to go through WEST_TOPDIR.
+      WEST_TOPDIR: ${{ github.workspace }}/..
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - variant: ble
-            toolchain: xtensa-espressif_esp32s3_zephyr-elf
-          - variant: wifi
-            toolchain: xtensa-espressif_esp32s3_zephyr-elf
+        variant: [ble, wifi]
     steps:
       - uses: actions/checkout@v4
 
@@ -77,26 +80,28 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            .west
-            bootloader
-            modules
-            tools
-            zephyr
+            ${{ env.WEST_TOPDIR }}/bootloader
+            ${{ env.WEST_TOPDIR }}/modules
+            ${{ env.WEST_TOPDIR }}/zephyr
           key: west-${{ runner.os }}-${{ hashFiles('west.yml') }}
+          restore-keys: |
+            west-${{ runner.os }}-
 
       - name: Initialise west workspace
         run: |
-          if [ ! -d .west ]; then
+          if ! west topdir >/dev/null 2>&1; then
             west init -l .
           fi
           west update --narrow -o=--depth=1
-          pip install -r zephyr/scripts/requirements.txt
+          pip install -r "$WEST_TOPDIR/zephyr/scripts/requirements.txt"
 
       - name: Install Zephyr SDK toolchain
-        run: west sdk install -t ${{ matrix.toolchain }}
+        run: west sdk install -t xtensa-espressif_esp32s3_zephyr-elf
 
       - name: Policy ztest on native_sim
-        run: west twister -T tests/ztest -p native_sim --inline-logs --outdir twister-out
+        run: |
+          west twister -T tests/ztest -p native_sim/native/64 \
+            --inline-logs --outdir twister-out
 
       - name: Generate development signing key
         run: python scripts/gen_keys.py --out keys/dev

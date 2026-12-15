@@ -35,11 +35,14 @@ on the firmware build.
 ## 3. Firmware and ztest (minutes, needs west)
 
 ```bash
+# The workspace is created in the parent directory of this repository; Zephyr
+# and the modules are therefore checked out next to it.
 west init -l .
 west update
+pip install -r "$(west topdir)/zephyr/scripts/requirements.txt"
 
-# Policy suite on native_sim
-west twister -T tests/ztest -p native_sim --inline-logs
+# Policy suite on native_sim (the 64-bit variant needs no multilib support)
+west twister -T tests/ztest -p native_sim/native/64 --inline-logs
 
 # Both transports
 python scripts/build.py --variant ble
@@ -49,6 +52,9 @@ python scripts/build.py --variant wifi
 `west twister` compiles the same policy logic for `native_sim`, which catches
 compiler and configuration differences between the host and Zephyr builds. The
 builds are also exercised by CI for the real board target.
+
+On a 32-bit host or when you want the 32-bit `native_sim` target, install
+`gcc-multilib` and run `west twister -T tests/ztest -p native_sim`.
 
 ## 4. Hardware matrix (hours, needs a DevKitC-1)
 
@@ -75,11 +81,11 @@ run on hardware, not in CI.
 
 ## CI
 
-`.github/workflows/build.yml` runs:
+`.github/workflows/ci.yml` runs:
 
 1. host policy tests,
 2. workspace checks (API drift, key rejection, integration suite),
-3. `twister` on `native_sim`,
+3. `twister` on `native_sim/native/64`,
 4. BLE and Wi-Fi builds for `esp32s3_devkitc/esp32s3/procpu`,
 5. image and bootloader size checks for each variant (`build.py` fails if the
    signed image or MCUboot no longer fits its partition).
